@@ -20,7 +20,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+        env:
+          HUSKY: '0'
+      - run: npm run lint
+      - run: npm run coverage
+      - run: npm run audit:deps
 
   build:
     needs: test

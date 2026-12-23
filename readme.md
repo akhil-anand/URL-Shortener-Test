@@ -14,6 +14,12 @@ npm.cmd start
 
 Use `npm.cmd run dev` for automatic restarts. On macOS or Linux use `npm` in place of `npm.cmd`.
 
+## Quality checks
+
+In a Git checkout, `npm ci` installs Husky hooks. Commits run `npm run lint` across the project. Pushes run `npm run coverage`, which runs the tests and requires at least 90% coverage each for lines, branches and functions in loaded source files under `src/`.
+
+CI runs both checks and `npm run audit:deps` before building the image. The audit checks runtime and development dependencies against the npm registry and fails on high or critical vulnerabilities. Run it locally with registry access.
+
 Alternatively, start Docker and run `docker compose up --build --wait`. Stop it with `docker compose down`. Choose one setup at a time on the default port.
 
 Open [Swagger UI](http://127.0.0.1:3000/docs/) or the [OpenAPI JSON](http://127.0.0.1:3000/openapi.json).

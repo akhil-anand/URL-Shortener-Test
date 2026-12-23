@@ -11,6 +11,7 @@ export function validateInput(body) {
     && Object.keys(body).every(key => ['url', 'code'].includes(key)), 'Expected url and optional code')
   const { url, code } = body
   check(typeof url === 'string' && url.length <= 2048 && /^https?:\/\//i.test(url)
+    // eslint-disable-next-line no-control-regex -- Reject ASCII control characters before URL parsing.
     && !/[\s\\\x00-\x1f\x7f]/.test(url), 'Provide an absolute HTTP or HTTPS URL')
   const parsed = URL.parse(url)
   check(parsed && !parsed.username && !parsed.password && parsed.href.length <= 2048,
