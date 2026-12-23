@@ -31,6 +31,28 @@ flowchart TD
 
 Invalid input stops the request before the database operation. The [error middleware](src/common/middleware/error.middleware.js) returns a JSON error with the appropriate HTTP status. Invalid JSON or validation failures return `400`, oversized JSON bodies return `413`, and unknown routes return `404`. For server errors, the API logs the details and returns a generic message.
 
+## How redirects work
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API as Express router and controller
+    participant Service as URL service
+    participant DB as SQLite via repository
+    Client->>API: GET /r/guide
+    API->>Service: Resolve validated code
+    Service->>DB: Find link using unique code index
+    alt Link exists
+        DB-->>Service: Link ID and destination
+        Service->>DB: Insert or increment today's counter
+        Service-->>API: Destination
+        API-->>Client: 302 Location
+    else Unknown code
+        Service-->>API: AppError
+        API-->>Client: 404 JSON
+    end
+```
+
 ## Follow one link through the API
 
 1. **Create it.** Send `POST /urls` with `Content-Type: application/json` and this body.

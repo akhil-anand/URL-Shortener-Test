@@ -80,7 +80,38 @@ Malformed requests return 400. Unknown codes return 404. Reusing an alias return
 
 Counts measure GET redirects, including repeat visits and automated previews. They cannot confirm a destination loaded or identify unique visitors. Before the first click, the count is zero, the last click is null and the daily list is empty. All dates use UTC.
 
-## How redirects work
+## Backend flow
+
+Edit the diagrams in [BACKEND_FLOW.md](BACKEND_FLOW.md) and run `npm run docs:generate` to refresh this section.
+
+<!-- BACKEND_FLOW:START -->
+
+### Request flow
+
+```mermaid
+flowchart TD
+    A[Client request] --> B{Express route}
+    B -->|POST /urls| C[Validate URL and optional code]
+    C --> D[Use supplied code or generate one]
+    D --> E[(Insert link into urls)]
+    E -->|Success| F[201 Created with shortUrl]
+    E -->|Duplicate custom code| G[409 Conflict]
+    E -->|Generated code collision| H{Fewer than 5 attempts?}
+    H -->|Yes| D
+    H -->|No| I[503 Service Unavailable]
+
+    B -->|GET or HEAD /r/:code| J[Validate code and look up link]
+    B -->|GET /urls/:code/analytics| J
+    J -->|Missing| K[404 Link not found]
+    J -->|Found| L{Request type}
+    L -->|GET redirect| M[(Increment daily_clicks for today in UTC)]
+    M --> N[302 Redirect to destination]
+    L -->|HEAD redirect| N
+    L -->|Analytics| O[(Read daily_clicks newest first)]
+    O --> P[200 Return total, last click and daily counts]
+```
+
+### How redirects work
 
 ```mermaid
 sequenceDiagram
@@ -101,6 +132,8 @@ sequenceDiagram
         API-->>Client: 404 JSON
     end
 ```
+
+<!-- BACKEND_FLOW:END -->
 
 The [schema](src/modules/url/url.schema.js) uses two indexed access paths.
 
