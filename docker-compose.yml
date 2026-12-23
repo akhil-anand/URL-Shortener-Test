@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    image: url-shortener-api:local
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      BASE_URL: "${BASE_URL:-http://127.0.0.1:${PORT:-3000}}"
+    volumes:
+      - url-data:/data
+
+volumes:
+  url-data:
